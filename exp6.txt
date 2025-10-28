@@ -1,0 +1,73 @@
+def main():
+    # Input
+    n = int(input("Enter number of elements:\n"))
+    data = []
+    print("Enter the elements:")
+    for _ in range(n):
+        data.append(int(input()))
+    
+    k = int(input("Enter number of clusters:\n"))
+    
+    # Initialize centroids with first k elements
+    centroids = [float(data[i]) for i in range(k)]
+    
+    # >>> ADDED: Print initial centroids <<<
+    print("\nInitial centroids:", centroids)
+    
+    clusters = [0] * n  # will store cluster numbers (1-based)
+    
+    changed = True
+    iteration = 0
+    
+    while changed:
+        iteration += 1
+        changed = False
+        
+        # Assign points to nearest centroid
+        for i in range(n):
+            minDist = abs(data[i] - centroids[0])
+            nearest = 0
+            for j in range(1, k):
+                dist = abs(data[i] - centroids[j])
+                if dist < minDist:
+                    minDist = dist
+                    nearest = j
+            if clusters[i] != nearest + 1:
+                changed = True
+                clusters[i] = nearest + 1
+        
+        # Recalculate centroids
+        sum_vals = [0.0] * k
+        count = [0] * k
+        for i in range(n):
+            idx = clusters[i] - 1
+            sum_vals[idx] += data[i]
+            count[idx] += 1
+        
+        for i in range(k):
+            if count[i] != 0:
+                centroids[i] = sum_vals[i] / count[i]
+        
+        # Show clusters and centroids in this iteration
+        print(f"\n--- Iteration {iteration} ---")
+        for i in range(1, k + 1):
+            print(f"Cluster {i}:", end=" ")
+            for j in range(n):
+                if clusters[j] == i:
+                    print(data[j], end=" ")
+            print()  # new line
+        
+        for i in range(k):
+            print(f"Centroid {i + 1}: {centroids[i]}")
+    
+    # Final result
+    print("\n=== Final Clustering Result ===")
+    for i in range(1, k + 1):
+        print(f"Cluster {i}:", end=" ")
+        for j in range(n):
+            if clusters[j] == i:
+                print(data[j], end=" ")
+        print()
+
+if __name__ == "__main__":
+    main()
